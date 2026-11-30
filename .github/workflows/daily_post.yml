@@ -25,6 +25,9 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+permissions:
+  contents: write   # lets the run commit scripts/posted_topics.json so stories aren't repeated
+
 jobs:
   post:
     runs-on: ubuntu-latest
@@ -73,6 +76,18 @@ jobs:
           CONTENT_SLOT:           ${{ steps.slot.outputs.slot }}
           INCLUDE_INFOGRAPHIC:    "1"
           TOPIC_OVERRIDE:         ${{ github.event.inputs.topic }}
+
+      - name: Record posted topic (avoid repeating a story)
+        if: success() && github.event.inputs.preview != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/posted_topics.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record posted topic [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
 
       - name: Upload generated infographic
         if: always()

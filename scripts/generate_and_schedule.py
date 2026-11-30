@@ -16,12 +16,13 @@ import json
 import random
 import time
 import requests
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from exa_py import Exa
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 from hook_matrix import select_hook_formula, POWER_PHRASES
+import trending as trending_mod
 
 # ── Load env (local dev; GitHub Actions injects env vars directly) ────────────
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env"))
@@ -163,6 +164,15 @@ Follow this exact structure. Each numbered part is 1-2 short sentences MAX, not 
 - HOOK RULES: line 1 must stand alone, be 12 words or fewer (about 80 characters), and contain a specific
   number, a surprising fact, or a concrete moment — never a vague claim. A stranger who knows nothing about
   this topic should still want to read line 2.
+- TRENDING NEWS: if the research starts with a TRENDING SIGNAL, this post is about that specific story.
+  Line 1 must name the actual model/system/technique and its single most surprising concrete detail from
+  the research (e.g. "Inkling 2 Mini runs the middle half of its layers three times."). Never open with a
+  vague line like "Nobody talks about small tweaks".
+- FRAME IT ACCURATELY: describe the story the way the research does (a new release is a "release" or
+  "launch", not a "quiet update"). Never claim what something did NOT change or add ("no new data", "no new
+  architecture", "just shrank") unless the research says exactly that.
+- ONLY SAY WHAT THE RESEARCH SAYS: every number, architecture detail or performance claim must appear in
+  the research above. If a detail is not there, leave it out — never fill gaps with plausible-sounding facts.
 - SEARCH PHRASE: LinkedIn and Google match posts to what people actually type. Work the plain phrase
   someone would search for ("how RAG works", "vector database vs keyword search", "why LLMs hallucinate",
   "when not to use X") naturally into the first two lines. Plain words only, never keyword stuffing.
@@ -255,6 +265,15 @@ Follow this exact structure. Each numbered part is 1-2 short sentences MAX excep
 - HOOK RULES: line 1 must stand alone, be 12 words or fewer (about 80 characters), and contain a specific
   number, a surprising fact, or a concrete moment — never a vague claim. A stranger who knows nothing about
   this topic should still want to read line 2.
+- TRENDING NEWS: if the research starts with a TRENDING SIGNAL, this post is about that specific story.
+  Line 1 must name the actual model/system/technique and its single most surprising concrete detail from
+  the research (e.g. "Inkling 2 Mini runs the middle half of its layers three times."). Never open with a
+  vague line like "Nobody talks about small tweaks".
+- FRAME IT ACCURATELY: describe the story the way the research does (a new release is a "release" or
+  "launch", not a "quiet update"). Never claim what something did NOT change or add ("no new data", "no new
+  architecture", "just shrank") unless the research says exactly that.
+- ONLY SAY WHAT THE RESEARCH SAYS: every number, architecture detail or performance claim must appear in
+  the research above. If a detail is not there, leave it out — never fill gaps with plausible-sounding facts.
 - SEARCH PHRASE: LinkedIn and Google match posts to what people actually type. Work the plain phrase
   someone would search for ("how RAG works", "vector database vs keyword search", "why LLMs hallucinate",
   "when not to use X") naturally into the first two lines. Plain words only, never keyword stuffing.
@@ -414,16 +433,22 @@ def generate_text(prompt: str, system_instruction: str) -> str:
 # STEP 1 — Research with Exa
 # ══════════════════════════════════════════════════════════════════════════════
 
-def research_topic(topic: str, niche: str) -> str:
-    """Find 5 recent high-quality articles on the topic and return a research brief."""
+def research_topic(topic: str, niche: str, fresh_days: int | None = None, seed: dict | None = None) -> str:
+    """Find 5 recent high-quality articles on the topic and return a research brief.
+    fresh_days: only use sources published in the last N days (used for the news slot).
+    seed: the trending item that triggered this topic (title/url/attention numbers), if any."""
     print("\n[ Step 1 ] Researching topic with Exa...")
 
     exa = Exa(api_key=EXA_API_KEY)
+    if fresh_days:
+        start_date = (datetime.now(timezone.utc) - timedelta(days=fresh_days)).strftime("%Y-%m-%d")
+    else:
+        start_date = "2025-01-01"
     results = exa.search(
-        query=f"{topic} {niche} insights trends 2025",
+        query=f"{topic} {niche}" if seed else f"{topic} {niche} insights",
         type="auto",
         num_results=5,
-        start_published_date="2025-01-01",
+        start_published_date=start_date,
         contents={
             "text": {"max_characters": 800},
             "highlights": {"num_sentences": 3},
@@ -431,6 +456,16 @@ def research_topic(topic: str, niche: str) -> str:
     )
 
     lines = []
+    if seed:
+        lines.append(f"TRENDING SIGNAL (why this topic): {seed['detail']}")
+        lines.append(f"Trending item URL: {seed['url']}")
+        try:  # pull the trending item's own page text so the post can use its real specifics
+            page = exa.get_contents([seed["url"]], text={"max_characters": 1500})
+            if page.results and page.results[0].text:
+                lines.append(f"Trending item text: {page.results[0].text[:1200].strip()}")
+        except Exception as exc:
+            print(f"  [trending] could not read the trending item page ({exc}); using search results only.")
+        lines.append("")
     for i, result in enumerate(results.results, 1):
         title      = result.title or "Untitled"
         url        = result.url
@@ -1034,7 +1069,14 @@ def post_engagement_comment(post_id: str, comment_text: str) -> None:
 
 def main(preview: bool = False):
     topic_override = os.environ.get("TOPIC_OVERRIDE", "").strip()
-    topic = topic_override if topic_override else random.choice(TOPICS)
+    trending = None
+    if CONTENT_SLOT == "news" and not topic_override:
+        # News must be what people are actually watching, not a random generic title.
+        try:
+            trending = trending_mod.pick_trending_topic(generate_text)
+        except Exception as exc:
+            print(f"  [trending] failed ({exc}) — falling back to the static topic list.\n")
+    topic = topic_override if topic_override else (trending["topic"] if trending else random.choice(TOPICS))
     tone  = random.choice(TONES)
 
     print(f"\n{'='*60}")
@@ -1043,12 +1085,12 @@ def main(preview: bool = False):
         print(f"  MODE: PREVIEW (no LinkedIn posting)")
     print(f"{'='*60}")
     print(f"  Slot  : [{CONTENT_SLOT.upper()}] {SLOT_LABEL}")
-    print(f"  Topic : {topic}" + (" (forced via TOPIC_OVERRIDE)" if topic_override else ""))
+    print(f"  Topic : {topic}" + (" (forced via TOPIC_OVERRIDE)" if topic_override else (" (trending now)" if trending else "")))
     print(f"  Tone  : {tone}")
     print(f"{'='*60}\n")
 
     try:
-        research = research_topic(topic, NICHE)
+        research = research_topic(topic, NICHE, fresh_days=30 if CONTENT_SLOT == "news" else None, seed=trending)
         draft, first_comment = generate_post(topic, tone, NICHE, PERSONA, research)
         post     = humanize_post(draft)
         png_path = build_infographic(topic, post)
@@ -1075,6 +1117,11 @@ def main(preview: bool = False):
 
         post_id = post_to_linkedin(post, image_urn=image_urn)
         post_engagement_comment(post_id, first_comment)
+        if trending:
+            try:
+                trending_mod.record_posted(topic, trending["keys"], CONTENT_SLOT, trending["url"])
+            except OSError as exc:
+                print(f"  [trending] could not record posted topic: {exc}")
 
         print(f"{'='*60}")
         print(f"  Done! Post published directly to LinkedIn.")
