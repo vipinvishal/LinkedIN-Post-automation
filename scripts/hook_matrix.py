@@ -166,9 +166,10 @@ HOOK_MATRIX += [
         "skeleton": (
             "Line 1: a real attention number from the TRENDING SIGNAL in the research (likes, points, comments) "
             "tied to the thing being watched. Line 2: the single design choice or fact behind why. Only use "
-            "numbers that appear in the research — never invent popularity."
+            "numbers that appear in the research — never invent popularity. Likes/points are RUNNING TOTALS: "
+            "never add a time span ('this week', 'today', 'in a day') unless the research states one."
         ),
-        "example": "6,800 people liked one new model in a week. The reason is a single design choice.",
+        "example": "6,800 people have liked one new model. The reason is a single design choice.",
     },
     {
         "id": "ST3",

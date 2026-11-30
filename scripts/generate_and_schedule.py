@@ -559,7 +559,10 @@ Plain-language rule: line 1 must have NO jargon, acronyms or math notation (no O
 If the idea needs a technical term, describe it in everyday words instead.
 Make the reader curious: line 1 + line 2 together should raise a question the post answers.
 
-Honesty rules: no invented numbers, dates or popularity. No fake panic or deadlines. No hands-on claims
+Honesty rules: no invented numbers, dates or popularity. Likes/points/downloads are running totals: never add a
+time span ("this week", "today", "overnight") unless the research states it, and never describe a release as
+older or newer than its stated date. Do not exaggerate a number (say "about 1.6x", never "twice", if that is what the
+research supports). No fake panic or deadlines. No hands-on claims
 ("I tested", "I ran") — the writer read about it. Never use: falling behind, too late, except you, you won't
 believe, obsolete, game over, stop scrolling, nobody is talking about, here's what.
 
