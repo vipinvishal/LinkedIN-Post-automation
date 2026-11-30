@@ -163,6 +163,11 @@ Follow this exact structure. Each numbered part is 1-2 short sentences MAX, not 
 - HOOK RULES: line 1 must stand alone, be 12 words or fewer (about 80 characters), and contain a specific
   number, a surprising fact, or a concrete moment — never a vague claim. A stranger who knows nothing about
   this topic should still want to read line 2.
+- SEARCH PHRASE: LinkedIn and Google match posts to what people actually type. Work the plain phrase
+  someone would search for ("how RAG works", "vector database vs keyword search", "why LLMs hallucinate",
+  "when not to use X") naturally into the first two lines. Plain words only, never keyword stuffing.
+- ONE ORIGINAL TAKE: include one clear point of view or a "when this is the wrong choice" angle — not just
+  a summary of the research. Generic summaries get downranked; a specific opinion earns saves and replies.
 - CLOSING QUESTION: make it dead easy to answer in one line — name two or three concrete options to pick
   from, or ask for a specific number or tool they use. Easy replies are what produce comments.
 - NEVER open with a question (measurably the single worst opener). NEVER open with "Here's what/how/why"
@@ -250,6 +255,11 @@ Follow this exact structure. Each numbered part is 1-2 short sentences MAX excep
 - HOOK RULES: line 1 must stand alone, be 12 words or fewer (about 80 characters), and contain a specific
   number, a surprising fact, or a concrete moment — never a vague claim. A stranger who knows nothing about
   this topic should still want to read line 2.
+- SEARCH PHRASE: LinkedIn and Google match posts to what people actually type. Work the plain phrase
+  someone would search for ("how RAG works", "vector database vs keyword search", "why LLMs hallucinate",
+  "when not to use X") naturally into the first two lines. Plain words only, never keyword stuffing.
+- ONE ORIGINAL TAKE: include one clear point of view or a "when this is the wrong choice" angle — not just
+  a summary of the research. Generic summaries get downranked; a specific opinion earns saves and replies.
 - CLOSING QUESTION: make it dead easy to answer in one line — name two or three concrete options to pick
   from, or ask for a specific number or tool they use. Easy replies are what produce comments.
 - NEVER open with a question (measurably the single worst opener). NEVER open with "Here's what/how/why"
@@ -854,6 +864,8 @@ INFOGRAPHIC_THEME = os.environ.get("INFOGRAPHIC_THEME", "dark").strip().lower()
 _INFOGRAPHIC_TEMPLATE = (
     "process_infographic_dark.html.j2" if INFOGRAPHIC_THEME == "dark" else "process_infographic.html.j2"
 )
+# "simple" = big-text one-idea card (default, readable on a phone); "process" = the older dense diagram.
+INFOGRAPHIC_STYLE = os.environ.get("INFOGRAPHIC_STYLE", "simple").strip().lower()
 _PNG_PATH = os.path.join(_script_dir, "..", "renderer", "output", "infographic.png")
 
 
@@ -874,10 +886,14 @@ def build_infographic(topic: str, post_text: str) -> str | None:
         print("  [infographic] skipped — scripts.infographic not importable.")
         return None
 
-    print(f"[ Step 2.6 ] Generating infographic (synced to post, template: process/how-it-works, theme: {INFOGRAPHIC_THEME})...")
+    print(f"[ Step 2.6 ] Generating infographic (synced to post, style: {INFOGRAPHIC_STYLE})...")
     try:
-        content = ig.generate_process_content(topic, post_text, generate_text)
-        png     = ig.render_infographic(content, _PNG_PATH, template=_INFOGRAPHIC_TEMPLATE)
+        if INFOGRAPHIC_STYLE == "process":
+            content = ig.generate_process_content(topic, post_text, generate_text)
+            png     = ig.render_infographic(content, _PNG_PATH, template=_INFOGRAPHIC_TEMPLATE)
+        else:
+            content = ig.generate_simple_card_content(topic, post_text, generate_text)
+            png     = ig.render_infographic(content, _PNG_PATH, template="simple_card_dark.html.j2")
         print(f"  Infographic rendered: {png}\n")
         return png
     except Exception as exc:
@@ -1065,6 +1081,21 @@ def main(preview: bool = False):
         print(f"  Image attached    : {'yes' if image_urn else 'no (text-only)'}")
         print(f"  LinkedIn Post ID : {post_id}")
         print(f"{'='*60}\n")
+
+        # Append a one-line record to the GitHub Actions run summary so slot/format/length can be
+        # compared against LinkedIn analytics later (which slot + hook + image style gets reach).
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            try:
+                first_line = post.strip().split("\n")[0][:120].replace("|", "/")
+                with open(summary_path, "a", encoding="utf-8") as sf:
+                    sf.write(
+                        f"| {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC | {CONTENT_SLOT} | "
+                        f"{len(post)} chars | image: {INFOGRAPHIC_STYLE if image_urn else 'none'} | "
+                        f"`{post_id}` | {first_line} |\n"
+                    )
+            except OSError:
+                pass
 
     except Exception as e:
         print(f"\n  ERROR: {e}")

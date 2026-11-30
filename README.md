@@ -96,7 +96,8 @@ Add these to your `.env` file:
 | `LINKEDIN_PERSON_ID` | Run `python scripts/get_linkedin_token.py` | Yes |
 | `GEMINI_MODEL` | Overrides the default model (`gemini-2.5-flash`) | Optional |
 | `INCLUDE_INFOGRAPHIC` | Set to `0` to skip infographic generation entirely | Optional (default `1`) |
-| `INFOGRAPHIC_THEME` | `dark` (default) or `light` | Optional |
+| `INFOGRAPHIC_THEME` | `dark` (default) or `light` (only affects the older `process` style) | Optional |
+| `INFOGRAPHIC_STYLE` | `simple` (default big-text card) or `process` (older dense diagram) | Optional |
 
 LinkedIn's OAuth token expires roughly every 60 days — when posting starts failing with a 401, re-run
 `python scripts/get_linkedin_token.py` and update the secret/env var.
@@ -118,14 +119,14 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 
 ### 2. The workflow runs automatically
 
-The workflow is defined in `.github/workflows/daily_post.yml` and triggers 4× daily:
+The workflow is defined in `.github/workflows/daily_post.yml` and triggers 2× daily (fewer, focused posts compete with each other less and keep the account's topic signal tight):
 
 | Time (IST) | Content Slot |
 |---|---|
-| 9:00 AM | Breaking AI news / hot take |
-| 1:00 PM | AI educational post |
-| 6:00 PM | Personal learning / build-in-public |
-| 10:00 PM | Advanced AI concept |
+| 9:00 AM | New AI model / release, explained simply |
+| 6:00 PM | Evergreen AI explainer (the searchable kind) |
+
+The `personal` and `advanced` slots still exist — run them manually with the `content_slot` input.
 
 You can also trigger it manually anytime:
 **GitHub repo → Actions → Daily LinkedIn Post → Run workflow** (check **preview** to test without publishing)
@@ -145,8 +146,9 @@ Every run follows the same six steps (see `scripts/generate_and_schedule.py::mai
    question. First-person claims are limited to reading/noticing — the model never invents hands-on work.
 3. **Humanize** — a second pass simplifies jargon, trims to the length target, strips AI-sounding vocabulary, reveal-bridge phrasing, negative
    parallelism, and manufactured sentence-rhythm tricks, without changing any fact, number, or claim.
-4. **Infographic** — Gemini turns the *same* post into structured "how it works" content (stages,
-   4 numbered steps, a closing hook), rendered to PNG via a Jinja2/Playwright template. Because it's
+4. **Infographic** — Gemini turns the *same* post into a big-text, one-idea card (hook headline, 3 short
+   plain-language points, one takeaway) at 1080×1350, rendered to PNG via a Jinja2/Playwright template.
+   Set `INFOGRAPHIC_STYLE=process` for the older dense diagram. Because it's
    generated from the final post text, it's always in sync with whatever hook/topic that post used.
 5. **Post** — publishes the text + infographic directly via the LinkedIn UGC API.
 6. **Engagement comment** — drops a short, topic-specific comment (also model-generated, in the
@@ -170,6 +172,8 @@ persona (an individual engineer learning AI/ML in public — not a founder or bu
 every formula gets exercised evenly over time instead of clustering by chance.
 
 ### Infographics
+
+The default `simple_card_dark.html.j2` is a one-idea card: large text readable on a phone, a hook headline, three plain-language points and a takeaway. The older dense diagram templates below are used when `INFOGRAPHIC_STYLE=process`.
 
 Two themes live in `renderer/templates/`: `process_infographic_dark.html.j2` (default) and
 `process_infographic.html.j2` (light). Switch with `INFOGRAPHIC_THEME=light` — no code change needed.

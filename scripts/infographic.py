@@ -83,6 +83,38 @@ Return ONLY valid JSON — no markdown, no explanation:
 }}
 """.strip()
 
+_SIMPLE_CARD_PROMPT = """
+Create the text for ONE LinkedIn image card that makes a stranger stop scrolling and understand one idea in
+five seconds. It will be shown on a phone, so every word must be short and easy.
+
+Topic: {topic}
+
+The LinkedIn post this card accompanies (the card MUST say the SAME thing — same claims, no new facts):
+{post_text}
+
+Rules:
+- Plain everyday words a non-expert understands. NO jargon or acronyms (no p99, TTFT, MoE, KV cache, etc.).
+  If the post uses a technical term, describe what it means in plain words instead.
+- Very few words. Short beats clever.
+
+Fields:
+- kicker: 2-4 words, ALL CAPS, names the topic area (e.g. "HOW AI RUNS", "RAG, EXPLAINED").
+- headline_line1 + headline_line2: the hook, split across two lines. Together 4-8 words total. It should
+  match the post's opening hook (a specific number or a surprising fact beats a vague claim). Line 2 is the
+  punchy payoff and ends the sentence.
+- points: exactly 3 items that walk through the idea in order. Each has:
+    "label": 2-5 words, a clear short statement
+    "text": 4-9 words, one plain sentence that backs it up
+- takeaway: one sentence, 8-16 words, the single thing to remember. Plain words, no hype.
+
+Return ONLY valid JSON, no markdown, no explanation:
+{{
+  "kicker": "...", "headline_line1": "...", "headline_line2": "...",
+  "points": [{{"label": "...", "text": "..."}}, {{"label": "...", "text": "..."}}, {{"label": "...", "text": "..."}}],
+  "takeaway": "..."
+}}
+""".strip()
+
 _SYSTEM = "You generate structured JSON content for visual infographics. Return only valid JSON, no extra text."
 
 
@@ -133,6 +165,37 @@ def generate_process_content(topic: str, post_text: str, generate_text_fn) -> di
             pass
 
     raise RuntimeError("Failed to generate valid process-infographic JSON after 2 attempts.")
+
+
+def _trim_words(text: str, max_words: int) -> str:
+    words = _clean_text(text).split()
+    return " ".join(words[:max_words]).rstrip(",;:—-") if len(words) > max_words else " ".join(words)
+
+
+def generate_simple_card_content(topic: str, post_text: str, generate_text_fn) -> dict:
+    """Content for the big-text, one-idea image card (simple_card_dark.html.j2)."""
+    prompt = _SIMPLE_CARD_PROMPT.format(topic=topic, post_text=post_text[:2500])
+
+    for attempt in range(2):
+        raw = generate_text_fn(prompt, _SYSTEM).strip()
+        raw = re.sub(r'^```(?:json)?\s*', '', raw)
+        raw = re.sub(r'\s*```$', '', raw).strip()
+        try:
+            data = json.loads(raw)
+            pts = data["points"]
+            if len(pts) != 3 or not all(k in data for k in ("kicker", "headline_line1", "headline_line2", "takeaway")):
+                continue
+            return {
+                "kicker": _trim_words(data["kicker"], 4).upper(),
+                "headline_line1": _trim_words(data["headline_line1"], 6),
+                "headline_line2": _trim_words(data["headline_line2"], 6),
+                "points": [{"label": _trim_words(p["label"], 6), "text": _trim_words(p["text"], 10)} for p in pts],
+                "takeaway": _trim_words(data["takeaway"], 18),
+            }
+        except (json.JSONDecodeError, KeyError, TypeError):
+            pass
+
+    raise RuntimeError("Failed to generate valid simple-card JSON after 2 attempts.")
 
 
 def render_infographic(content: dict, out_path: str, template: str = "process_infographic.html.j2") -> str:

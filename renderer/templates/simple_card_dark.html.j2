@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; overflow: hidden; }
+
+  :root {
+    --paper:  #0b0e16;
+    --panel:  #161a24;
+    --ink:    #f4f5f7;
+    --accent: #a78bfa;
+    --amber:  #fbbf24;
+    --green:  #4ade80;
+    --pink:   #f472b6;
+    --slate:  #9aa3b4;
+    --line:   rgba(255,255,255,0.10);
+  }
+
+  /* One idea per image, big text, 4:5 portrait (1080x1350). Key content sits in the top two
+     thirds because LinkedIn's mobile UI can cover the bottom edge. */
+  .page {
+    width: 1080px; height: 1350px;
+    background: var(--paper);
+    font-family: 'Inter', sans-serif;
+    padding: 64px 72px 56px 72px;
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+  }
+  .page::before {
+    content: ""; position: absolute; right: -180px; top: -180px; width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(167,139,250,0.22), rgba(167,139,250,0) 70%);
+  }
+
+  .kicker {
+    align-self: flex-start; position: relative;
+    font-weight: 800; font-size: 26px; letter-spacing: 1.6px; color: var(--accent);
+    border: 2px solid var(--accent); background: rgba(167,139,250,0.08);
+    border-radius: 999px; padding: 10px 26px;
+  }
+
+  .headline { position: relative; margin-top: 34px; }
+  .headline .h {
+    font-family: 'Archivo Black', 'Inter', sans-serif; font-weight: 400;
+    font-size: 96px; line-height: 1.04; letter-spacing: -1px;
+    overflow-wrap: break-word;
+  }
+  .headline .h1 { color: var(--ink); }
+  .headline .h2 { color: var(--accent); text-shadow: 0 0 30px rgba(167,139,250,0.4); }
+
+  .points { margin-top: 46px; margin-bottom: 30px; display: flex; flex-direction: column; gap: 22px; position: relative; flex: 1; }
+  .point {
+    display: flex; align-items: center; gap: 28px; flex: 1; max-height: 250px;
+    background: var(--panel); border: 2px solid var(--line); border-radius: 26px;
+    padding: 24px 30px;
+  }
+  .num {
+    flex: 0 0 76px; height: 76px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Archivo Black', sans-serif; font-size: 40px; color: #0b0e16;
+  }
+  .point:nth-child(1) .num { background: var(--accent); }
+  .point:nth-child(2) .num { background: var(--amber); }
+  .point:nth-child(3) .num { background: var(--green); }
+  .ptext .label { font-weight: 800; font-size: 40px; line-height: 1.12; color: var(--ink); }
+  .ptext .detail { font-weight: 500; font-size: 31px; line-height: 1.25; color: var(--slate); margin-top: 6px; }
+
+  .takeaway {
+    position: relative;
+    background: var(--amber); color: #14151d; border-radius: 26px;
+    padding: 28px 34px; font-weight: 800; font-size: 36px; line-height: 1.22;
+  }
+  .takeaway .tk-label { font-size: 22px; letter-spacing: 1.6px; opacity: 0.7; margin-bottom: 6px; }
+
+  .footer {
+    margin-top: 26px; position: relative;
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600; font-size: 25px; color: var(--slate);
+  }
+  .footer .name { color: var(--ink); font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">{{ kicker | e }}</div>
+
+  <div class="headline" id="headline">
+    <div class="h h1">{{ headline_line1 | e }}</div>
+    <div class="h h2">{{ headline_line2 | e }}</div>
+  </div>
+
+  <div class="points">
+    {% for p in points %}
+    <div class="point">
+      <div class="num">{{ loop.index }}</div>
+      <div class="ptext">
+        <div class="label">{{ p.label | e }}</div>
+        <div class="detail">{{ p.text | e }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="takeaway">
+    <div class="tk-label">REMEMBER THIS</div>
+    {{ takeaway | e }}
+  </div>
+
+  <div class="footer">
+    <span class="name">Vipin Vishal</span>
+    <span>Daily notes on how AI works</span>
+  </div>
+</div>
+
+<script>
+  // Shrink the headline until it fits in at most 3 lines so long hooks never overflow.
+  window.drawInfographic = function () {
+    var hl = document.getElementById('headline');
+    var size = 96;
+    while (hl.offsetHeight > 3 * size * 1.04 + 8 && size > 60) {
+      size -= 4;
+      hl.querySelectorAll('.h').forEach(function (el) { el.style.fontSize = size + 'px'; });
+    }
+  };
+</script>
+</body>
+</html>

@@ -23,6 +23,7 @@ OUTPUT    = ROOT / "output" / "infographic.png"
 _CANVAS_SIZES = {
     "process_infographic.html.j2":      (1080, 1410),
     "process_infographic_dark.html.j2": (1080, 1410),
+    "simple_card_dark.html.j2":         (1080, 1350),
 }
 
 
