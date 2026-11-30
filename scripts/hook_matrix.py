@@ -35,15 +35,14 @@ HOOK_MATRIX = [
     {
         "id": "HS2",
         "category": "structure",
-        "name": "Time-Anchor Confession",
+        "name": "Time-Anchor Fact",
         "best_for": ["personal", "educational"],
         "skeleton": (
-            "Line 1: '{N} days/weeks ago, I {couldn't do the thing / believed the wrong thing}.' "
-            "Line 2 must be the first concrete, dated consequence — a real number, never 'here's "
-            "what happened next'. No announced candor ('let me be honest', 'confession:') — just "
-            "the dated fact, stated flat."
+            "Line 1: '{N} days/weeks ago, {a specific thing from the research} {happened / was published}.' "
+            "Line 2 must be the first concrete consequence — a real number from the research, never "
+            "'here's what happened next'. State it flat. Only use dates and numbers that appear in the research."
         ),
-        "example": "Two days ago I couldn't reproduce a published benchmark on my own hardware.",
+        "example": "Nine days ago a paper showed 4-bit models beating their full-size versions on one test.",
     },
     {
         "id": "HS3",
@@ -63,12 +62,12 @@ HOOK_MATRIX = [
         "name": "Curiosity-Gap Teaser",
         "best_for": ["news", "personal"],
         "skeleton": (
-            "Line 1: 'My {script/model/pipeline} did something I didn't expect.' Line 2: deepen the "
-            "gap with one concrete detail, still no reveal. Line 3 (still inside the first ~210 "
-            "characters, before any 'see more' cutoff): the specific, concrete reveal — a number or "
-            "a name, never a vague 'and it changed everything'."
+            "Line 1: '{The model/system/paper} did something nobody expected.' Line 2: deepen the "
+            "gap with one concrete detail from the research, still no reveal. Line 3 (still inside the "
+            "first ~210 characters, before any 'see more' cutoff): the specific, concrete reveal — a "
+            "number or a name, never a vague 'and it changed everything'."
         ),
-        "example": "My eval script returned a number that shouldn't have been possible. Turned out the bug was in my own harness, not the model.",
+        "example": "One small model beat a model 20x its size. The trick is how it reuses its own layers.",
     },
     {
         "id": "HS5",
@@ -88,11 +87,11 @@ HOOK_MATRIX = [
         "name": "Anecdote-Meets-Evidence Bridge",
         "best_for": ["advanced", "educational"],
         "skeleton": (
-            "Line 1: a small, first-person technical noticing. Line 2: 'Turned out it was already "
+            "Line 1: a common assumption engineers make, stated plainly. Line 2: 'It's already been "
             "measured.' (a plain bridge — never 'the result?' or 'here's what the data says'). The "
-            "arrow-bullet evidence that follows becomes the post's main body."
+            "arrow-bullet evidence from the research that follows becomes the post's main body."
         ),
-        "example": "I thought I'd found a weird tokenizer edge case. Turned out it was already documented.",
+        "example": "Most people assume longer prompts always help. A 2026 benchmark measured it and found otherwise.",
     },
     {
         "id": "HS7",
@@ -126,10 +125,10 @@ HOOK_MATRIX = [
         "name": "The Broken Assumption",
         "best_for": ["personal", "educational"],
         "skeleton": (
-            "Line 1: state a belief you held plainly, past tense, no hedge ('I thought {X} meant "
-            "{Y}.'). Line 2: the specific moment or data point that broke it, with a number or a name."
+            "Line 1: state a common belief plainly, no hedge ('Most engineers assume {X} means "
+            "{Y}.'). Line 2: the specific data point from the research that breaks it, with a number or a name."
         ),
-        "example": "I thought quantization always cost accuracy. Then I benchmarked a 4-bit model that beat the FP16 baseline.",
+        "example": "Most engineers assume quantization always costs accuracy. One 4-bit model beat its full-precision baseline.",
     },
     {
         "id": "PI2",
@@ -141,6 +140,58 @@ HOOK_MATRIX = [
             "change). Line 2: the one thing that did change, and the outcome that flipped because of it."
         ),
         "example": "No fine-tuning. No new training data. One sampling parameter changed, and accuracy jumped 12 points.",
+    },
+]
+
+# Honest stakes / FOMO hooks. Urgency must come from REAL facts in the research — how recent it is, how many
+# people are watching it, what it concretely costs or saves an engineer. Never invent panic or a deadline.
+HOOK_MATRIX += [
+    {
+        "id": "ST1",
+        "category": "stakes",
+        "name": "Fresh Drop",
+        "best_for": ["news"],
+        "skeleton": (
+            "Line 1: '{Name} came out {N days ago / on Month D}.' (use the real release date from the research). "
+            "Line 2: the ONE detail that matters for anyone building with {related thing}, stated as a real "
+            "consequence or number from the research. Recency is the urgency — do not add warnings or deadlines."
+        ),
+        "example": "Inkling 2 Mini dropped two days ago. It reuses the middle of its own layers three times.",
+    },
+    {
+        "id": "ST2",
+        "category": "stakes",
+        "name": "Everyone's Watching",
+        "best_for": ["news"],
+        "skeleton": (
+            "Line 1: a real attention number from the TRENDING SIGNAL in the research (likes, points, comments) "
+            "tied to the thing being watched. Line 2: the single design choice or fact behind why. Only use "
+            "numbers that appear in the research — never invent popularity."
+        ),
+        "example": "6,800 people liked one new model in a week. The reason is a single design choice.",
+    },
+    {
+        "id": "ST3",
+        "category": "stakes",
+        "name": "Cost Of Not Knowing",
+        "best_for": ["educational", "advanced", "news"],
+        "skeleton": (
+            "Line 1: 'If you build {specific thing} and skip {specific fact}, {a concrete consequence}.' The "
+            "consequence must be real and stated in the research (a number, a failure mode, a cost). Calm and "
+            "factual, never alarmist: no 'falling behind', no 'before it's too late'."
+        ),
+        "example": "If you build RAG apps and skip chunk size, you can lose a third of your answers.",
+    },
+    {
+        "id": "ST4",
+        "category": "stakes",
+        "name": "Passes Every Test",
+        "best_for": ["educational", "advanced"],
+        "skeleton": (
+            "Line 1: 'Your {system} can pass every test and still {fail in a specific way}.' Line 2: the one "
+            "mechanism from the research that explains why, with a number or a name."
+        ),
+        "example": "Your AI app can pass every test and still hallucinate. Retrieval alone doesn't stop it.",
     },
 ]
 
@@ -157,8 +208,8 @@ PSYCHOLOGICAL_TRIGGERS = [
     "Competence-gap (gentle status threat): 'Most people still think {common belief}. It hasn't "
     "been true since {dated fact}.'",
     "Insider-knowledge: 'This is buried on page {N} of the paper, and almost nobody reads that far.'",
-    "Relatable-struggle (engineer solidarity, not manufactured vulnerability): a specific, dated "
-    "technical failure with a real cost — 'Spent three days on this before finding the one-line fix.'",
+    "Relatable-struggle (engineer solidarity, not manufactured vulnerability): a specific, real "
+    "technical failure from the research with a real cost — 'This one-line config silently doubled the bill.'",
     "Specificity-as-authority: an oddly precise number or config in line 1 signals hands-on testing, "
     "not a summarized blog post.",
     "Unresolved tension: state two facts that seem to contradict each other; don't resolve it until "
@@ -181,12 +232,11 @@ CURIOSITY_GAP_RULES = [
 # ══════════════════════════════════════════════════════════════════════════════
 
 POWER_PHRASES = [
-    "I ran this myself.",
-    "Here's what the logs actually showed.",
-    "The number that changed my mind:",
-    "I tested this so I didn't have to guess.",
-    "This broke my mental model of {X}.",
-    "Nobody mentions this part.",
+    "Here's what the numbers actually show.",
+    "The number that surprised me:",
+    "I read the paper so you don't have to guess.",
+    "This changed how I think about {X}.",
+    "It's buried in the technical report.",
     "The real bottleneck wasn't {the assumed thing}.",
 ]
 

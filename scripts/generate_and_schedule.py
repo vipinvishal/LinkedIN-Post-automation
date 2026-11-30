@@ -91,9 +91,10 @@ VOICE — read this carefully: you are a hands-on ENGINEER, not a senior archite
 a whiteboard. Never explain a mechanism the way a textbook or a senior architect briefing junior engineers
 would ("Think about it:", "Here's how it works:", confident declarative statements about what "the model
 does"). Instead, ground everything in things you genuinely READ and NOTICED — "I read", "I looked into",
-"what surprised me", "I got confused by", "I re-checked the numbers". NEVER invent hands-on work: do not
-claim you ran, built, benchmarked, debugged or "spent the weekend" on something unless the research
-below literally says so. If you wouldn't say a line out loud to a smart friend over coffee, cut it.
+"what surprised me", "I got confused by", "I re-checked the numbers". NEVER invent hands-on work or personal history: do not
+claim you ran, built, benchmarked, debugged or "spent the weekend" on something, and do not invent past
+beliefs or feelings ("I used to think...", "I often wonder...", "I've been obsessed with...", "I got
+confused by...") unless the research below literally says so. State the facts and what stands out in them. If you wouldn't say a line out loud to a smart friend over coffee, cut it.
 
 WRITING LEVEL — non-negotiable: write like a clear-thinking person talking to a smart friend who is NOT
 an expert. Plain everyday words. Short sentences (aim for 12 words or fewer; never over 20). One idea per
@@ -102,6 +103,13 @@ it for plain words or explain it in a few words right there ("prefill — the mo
 Prefer a real number or a concrete example over an abstract claim. Every post must TEACH one useful thing:
 after reading, someone should be able to explain it to a friend or use it the same day. Teach it; don't
 just announce it. No filler, no padding, no corporate or "LinkedIn-influencer" voice.
+HONEST URGENCY (FOMO done right): readers act when something concrete is at stake, so make the stakes clear —
+but only with REAL ones from the research: how new the story is, how many people are watching it, what it
+costs or saves an engineer in time/money/accuracy, or what silently breaks. Never invent panic, deadlines or
+threats. Never use: "you're falling behind", "before it's too late", "everyone is doing this except you",
+"you won't believe", "this will make you obsolete", "game over", "stop scrolling", "nobody is talking about
+this". Calm, specific and true beats loud and vague — fear-bait gets downranked and costs trust.
+
 STRICTLY OUT OF SCOPE: business news, funding rounds, valuations, stock moves, market share, company
 rivalry/drama, layoffs, IPOs, career/business-advice angles, or anything implying the writer leads a team,
 runs a company, or manages an org's AI strategy. This is one engineer's personal learning journey — never
@@ -119,7 +127,7 @@ Tone         : {tone}
 Research from the web (ground your post in this real, current data):
 {research}
 
-━━━ FORMAT: PROBLEM → SOLUTION ━━━
+{locked_hook_block}━━━ FORMAT: PROBLEM → SOLUTION ━━━
 Follow this exact structure. Each numbered part is 1-2 short sentences MAX, not a paragraph:
 1. Opening hook — this line (and the 1-2 that follow it) has to work standalone, before LinkedIn's
    "see more" cutoff (~210 characters). Use this exact hook formula: {hook_name}.
@@ -143,7 +151,7 @@ Follow this exact structure. Each numbered part is 1-2 short sentences MAX, not 
   NOT a senior architect lecturing junior engineers — avoid "Think about it:", "Here's how it works:", or
   confidently declaring what "the model does" like a textbook. Ground the explanation in what YOU actually
   read and noticed (I read, I looked into, what surprised me) rather than presenting mechanisms from a
-  position of authority. Never invent hands-on work you did not do.
+  position of authority. Never invent hands-on work or personal history ("I used to think...", "I often wonder...").
 - No hype language ("game-changing", "revolutionary", "the future is here").
 - No bold/italic markdown, and never use "*" as a bullet marker anywhere — LinkedIn renders asterisks
   as literal characters, not formatting. Use "→" or a plain "-" for any bullet/list line instead.
@@ -219,7 +227,7 @@ Tone         : {tone}
 Research from the web (ground your post in this real, current data):
 {research}
 
-━━━ FORMAT: SCENARIO → RISK → SOLUTION ━━━
+{locked_hook_block}━━━ FORMAT: SCENARIO → RISK → SOLUTION ━━━
 Follow this exact structure. Each numbered part is 1-2 short sentences MAX except the bullets in step 5:
 1. Opening hook — this line has to work standalone, before LinkedIn's "see more" cutoff (~49
    characters). Start with an imaginary scenario — a short, vivid "Imagine..." or "Picture this..."
@@ -520,6 +528,91 @@ def truncate_for_platform(content: str, platform: str = PLATFORM) -> str:
 # STEP 2 — Generate Viral Post with Gemini
 # ══════════════════════════════════════════════════════════════════════════════
 
+_BANNED_HOOK_PHRASES = (
+    "falling behind", "too late", "except you", "won't believe", "obsolete", "game over", "stop scrolling",
+    "nobody is talking", "nobody's talking", "what most people miss", "here's what", "here is what",
+    "the result?", "plot twist", "unpopular opinion", "let me be honest", "game-changing", "revolutionary",
+)
+
+_HOOK_LAB_PROMPT = """
+You write the first two lines of a LinkedIn post. These lines decide whether a stranger stops scrolling.
+
+Topic: {topic}
+Content type: {slot_label}
+
+Research (the ONLY source of facts — every number, name and date must come from here):
+{research}
+
+Hook formula to follow: {hook_name}
+{hook_skeleton}
+Example of the style: {hook_example}
+
+Write 5 DIFFERENT options. For each give:
+- "first": line 1. 60 characters or fewer is ideal, never above 90. Plain everyday words. It must contain a
+  specific number, name or surprising fact from the research. It states something — never a question, never
+  a command ("Stop...", "Here's how..."). It must make sense to a stranger who knows nothing about the topic.
+- "second": line 2. Up to 110 characters. A payoff tease: the concrete stake — what the reader gains, saves or
+  risks (real, from the research) — or the surprising detail that makes them read on. Plain words.
+- "score": 1-10, how strongly it stops the scroll while staying 100% true to the research.
+
+Plain-language rule: line 1 must have NO jargon, acronyms or math notation (no O(n^3), p99, KV, MoE, TTFT...).
+If the idea needs a technical term, describe it in everyday words instead.
+Make the reader curious: line 1 + line 2 together should raise a question the post answers.
+
+Honesty rules: no invented numbers, dates or popularity. No fake panic or deadlines. No hands-on claims
+("I tested", "I ran") — the writer read about it. Never use: falling behind, too late, except you, you won't
+believe, obsolete, game over, stop scrolling, nobody is talking about, here's what.
+
+Return ONLY valid JSON, no markdown:
+{{"options": [{{"first": "...", "second": "...", "score": 8}}, ...]}}
+""".strip()
+
+
+def craft_hook(topic: str, research: str, hook: dict) -> tuple[str, str] | None:
+    """'Hook lab': generate 5 candidate opening lines, filter out rule-breakers in code, and return the best
+    (first_line, second_line). Returns None if anything fails, so the normal prompt-driven opening is used."""
+    import re as _re
+    import json as _json
+    print("  [hook lab] Writing 5 candidate hooks...")
+    try:
+        raw = generate_text(
+            _HOOK_LAB_PROMPT.format(
+                topic=topic, slot_label=SLOT_LABEL, research=research[:2500],
+                hook_name=hook["name"], hook_skeleton=hook["skeleton"], hook_example=hook.get("example", ""),
+            ),
+            "You write scroll-stopping, truthful LinkedIn hooks. Return only valid JSON.",
+        ).strip()
+        raw = _re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = _re.sub(r"\s*```$", "", raw).strip()
+        options = _json.loads(raw)["options"]
+    except Exception as exc:
+        print(f"  [hook lab] skipped ({exc}).")
+        return None
+
+    best, best_key = None, None
+    for o in options:
+        first = _re.sub(r"[*_`]", "", str(o.get("first", ""))).strip()
+        second = _re.sub(r"[*_`]", "", str(o.get("second", ""))).strip()
+        low = (first + " " + second).lower()
+        if not first or len(first) > 90 or first.endswith("?") or any(b in low for b in _BANNED_HOOK_PHRASES):
+            continue
+        if _re.match(r"^(stop|here'?s|let'?s|imagine|ever)\b", first.lower()):
+            continue
+        try:
+            score = float(o.get("score", 0))
+        except (TypeError, ValueError):
+            score = 0.0
+        # Prefer high self-score, then a number in line 1, then the shorter line (shorter first lines win).
+        key = (score, 1 if _re.search(r"\d", first) else 0, -len(first))
+        if best_key is None or key > best_key:
+            best, best_key = (first, second), key
+    if best:
+        print(f"  [hook lab] Chose: {best[0]}")
+    else:
+        print("  [hook lab] No option passed the rules — using the normal opening instructions.")
+    return best
+
+
 def generate_post(topic: str, tone: str, niche: str, persona: str, research: str) -> tuple[str, str]:
     """Call Gemini with the viral post prompt + research brief, parse JSON response.
     Returns (post_text, first_comment)."""
@@ -541,7 +634,21 @@ def generate_post(topic: str, tone: str, niche: str, persona: str, research: str
     if not use_style_2:
         print(f"  Hook formula: {hook['id']} — {hook['name']}")
 
+    locked = craft_hook(topic, research, hook)
+    locked_hook_block = ""
+    if locked:
+        locked_hook_block = (
+            "━━━ OPENING (LOCKED) ━━━\n"
+            "Lines 1 and 2 of the post are already written and tested. Use them EXACTLY as written, in this "
+            "order, unchanged. They REPLACE the opening-hook instructions in step 1 below (ignore any "
+            "\"Imagine...\" scenario or hook-formula instruction there) — continue with the remaining steps "
+            "right after them.\n"
+            f"LINE 1: {locked[0]}\n"
+            f"LINE 2: {locked[1]}\n\n"
+        )
+
     prompt = template.format(
+        locked_hook_block=locked_hook_block,
         persona=persona,
         slot_label=SLOT_LABEL,
         topic=topic,
@@ -749,10 +856,12 @@ The reader is a smart person who is NOT an expert. Write at an easy, everyday re
 * Break any sentence longer than about 15 words into two. One idea per sentence.
 * Keep every list line to about 12 words. Cut the weakest line if the post runs long.
 * Line 1 (the hook) must stay short — about 12 words or fewer — and keep its specific number or surprise.
-  Never lengthen the hook. If it is long, tighten it.
-* Remove invented first-hand experience. If the post claims the writer ran, built, benchmarked, tested,
-  debugged or "spent the weekend on" something, rewrite it as reading or noticing ("I read", "I looked
-  into", "what stood out to me"). Never add new personal claims.
+  The first two lines were chosen and tested on purpose: keep their wording, their number/name and their
+  order. Only fix them if they break a rule above. Never lengthen the hook.
+* Remove invented first-hand experience and invented personal history. If the post claims the writer ran,
+  built, benchmarked, tested, debugged or "spent the weekend on" something, or says "I used to think...",
+  "I often wonder...", "I've always...", rewrite it as reading or noticing ("I read", "I looked into",
+  "what stands out") or delete the sentence. Never add new personal claims.
 * The last line must be one easy-to-answer question that names concrete options. Keep it short. If the input has no closing question, add one.
 * Keep any concrete example, number or analogy — those are what make the post worth reading.
 * Never make the post longer than the input. Aim for 750-1000 characters.
@@ -904,7 +1013,7 @@ INFOGRAPHIC_STYLE = os.environ.get("INFOGRAPHIC_STYLE", "simple").strip().lower(
 _PNG_PATH = os.path.join(_script_dir, "..", "renderer", "output", "infographic.png")
 
 
-def build_infographic(topic: str, post_text: str) -> str | None:
+def build_infographic(topic: str, post_text: str, badge: str = "") -> str | None:
     """Generate infographic content (grounded in the actual post text) + render PNG using the
     'how it works' process template, in the configured theme (dark by default). Returns local
     PNG path, or None on failure."""
@@ -927,7 +1036,8 @@ def build_infographic(topic: str, post_text: str) -> str | None:
             content = ig.generate_process_content(topic, post_text, generate_text)
             png     = ig.render_infographic(content, _PNG_PATH, template=_INFOGRAPHIC_TEMPLATE)
         else:
-            content = ig.generate_simple_card_content(topic, post_text, generate_text)
+            content = ig.generate_simple_card_content(topic, post_text, generate_text, badge=badge)
+            content["badge"] = badge  # real attention number (news slot only), empty otherwise
             png     = ig.render_infographic(content, _PNG_PATH, template="simple_card_dark.html.j2")
         print(f"  Infographic rendered: {png}\n")
         return png
@@ -1093,7 +1203,7 @@ def main(preview: bool = False):
         research = research_topic(topic, NICHE, fresh_days=30 if CONTENT_SLOT == "news" else None, seed=trending)
         draft, first_comment = generate_post(topic, tone, NICHE, PERSONA, research)
         post     = humanize_post(draft)
-        png_path = build_infographic(topic, post)
+        png_path = build_infographic(topic, post, badge=(trending or {}).get("badge", ""))
 
         if preview:
             print(f"  Would comment: {first_comment}\n")

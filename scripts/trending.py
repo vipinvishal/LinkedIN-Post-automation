@@ -39,6 +39,15 @@ AVOID_DAYS = 14
 _UA = {"User-Agent": "linkedin-post-automation/1.0"}
 
 
+def _fmt_count(n: int) -> str:
+    """6811 -> '6.8K', 1200000 -> '1.2M' (used for the image's social-proof badge)."""
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M".replace(".0M", "M")
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K".replace(".0K", "K")
+    return str(n)
+
+
 # ── candidate sources ──────────────────────────────────────────────────────────
 
 def fetch_hn() -> list[dict]:
@@ -70,6 +79,7 @@ def fetch_hn() -> list[dict]:
                 "key": f"hn:{oid}",
                 "score": int(h.get("points") or 0) + 2 * int(h.get("num_comments") or 0),
                 "detail": f"{h.get('points', 0)} points, {h.get('num_comments', 0)} comments on Hacker News",
+                "badge": f"{_fmt_count(int(h.get('points') or 0))} POINTS ON HACKER NEWS",
             }
     return sorted(seen.values(), key=lambda c: c["score"], reverse=True)[:25]
 
@@ -98,6 +108,7 @@ def fetch_hf_models() -> list[dict]:
             "key": f"hf:{mid}",
             "score": int(m.get("trendingScore") or 0),
             "detail": f"trending score {m.get('trendingScore', 0)}, {m.get('likes', 0)} likes on Hugging Face",
+            "badge": f"{_fmt_count(int(m.get('likes') or 0))} LIKES ON HUGGING FACE",
         })
     return out
 
@@ -197,4 +208,5 @@ def pick_trending_topic(generate_text_fn) -> dict | None:
         "url": chosen["url"],
         "keys": [chosen["key"]],
         "detail": f"{chosen['title']} — {chosen['detail']}",
+        "badge": chosen.get("badge", ""),
     }

@@ -101,7 +101,9 @@ Fields:
 - kicker: 2-4 words, ALL CAPS, names the topic area (e.g. "HOW AI RUNS", "RAG, EXPLAINED").
 - headline_line1 + headline_line2: the hook, split across two lines. Together 4-8 words total. It should
   match the post's opening hook (a specific number or a surprising fact beats a vague claim). Line 2 is the
-  punchy payoff and ends the sentence.
+  punchy payoff and ends the sentence. The two lines must read as ONE clear, TRUE sentence. Do not add a
+  contrast ("yet", "but", "still") unless the post itself states that contrast.
+{badge_rule}
 - points: exactly 3 items that walk through the idea in order. Each has:
     "label": 2-5 words, a clear short statement
     "text": 4-9 words, one plain sentence that backs it up
@@ -172,9 +174,15 @@ def _trim_words(text: str, max_words: int) -> str:
     return " ".join(words[:max_words]).rstrip(",;:—-") if len(words) > max_words else " ".join(words)
 
 
-def generate_simple_card_content(topic: str, post_text: str, generate_text_fn) -> dict:
-    """Content for the big-text, one-idea image card (simple_card_dark.html.j2)."""
-    prompt = _SIMPLE_CARD_PROMPT.format(topic=topic, post_text=post_text[:2500])
+def generate_simple_card_content(topic: str, post_text: str, generate_text_fn, badge: str = "") -> dict:
+    """Content for the big-text, one-idea image card (simple_card_dark.html.j2).
+    badge: real attention label already shown on the card (e.g. '6.8K LIKES ON HUGGING FACE')."""
+    badge_rule = (
+        f'- The card already shows a badge saying "{badge}". Do NOT repeat that number or the word "likes" in the '
+        "headline; use the headline for the most surprising technical fact instead."
+        if badge else ""
+    )
+    prompt = _SIMPLE_CARD_PROMPT.format(topic=topic, post_text=post_text[:2500], badge_rule=badge_rule)
 
     for attempt in range(2):
         raw = generate_text_fn(prompt, _SYSTEM).strip()

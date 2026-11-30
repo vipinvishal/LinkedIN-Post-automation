@@ -42,6 +42,14 @@
     border-radius: 999px; padding: 10px 26px;
   }
 
+  .badge {
+    position: absolute; right: 72px; top: 66px;
+    display: flex; align-items: center; gap: 12px;
+    background: var(--amber); color: #14151d; border-radius: 999px;
+    font-weight: 800; font-size: 22px; letter-spacing: 1px; padding: 11px 24px;
+  }
+  .badge .dot { width: 12px; height: 12px; border-radius: 50%; background: #14151d; }
+
   .headline { position: relative; margin-top: 34px; }
   .headline .h {
     font-family: 'Archivo Black', 'Inter', sans-serif; font-weight: 400;
@@ -86,6 +94,7 @@
 <body>
 <div class="page">
   <div class="kicker">{{ kicker | e }}</div>
+  {% if badge %}<div class="badge"><span class="dot"></span>{{ badge | e }}</div>{% endif %}
 
   <div class="headline" id="headline">
     <div class="h h1">{{ headline_line1 | e }}</div>
