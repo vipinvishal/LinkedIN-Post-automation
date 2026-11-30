@@ -7,5 +7,14 @@
     "keys": [
       "hf:thinkingmachines/Inkling-2-Mini"
     ]
+  },
+  {
+    "date": "2026-11-30",
+    "slot": "news",
+    "topic": "Exploring Ternary quantization, efficient architecture of Bonsai-2.5-27B, and GGUF inference for large text-generation models.",
+    "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "keys": [
+      "hf:prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
+    ]
   }
 ]
