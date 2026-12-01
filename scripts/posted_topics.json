@@ -16,5 +16,14 @@
     "keys": [
       "hf:prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
     ]
+  },
+  {
+    "date": "2026-12-01",
+    "slot": "news",
+    "topic": "Amazon Ergo: Understanding the architecture and training methods behind this fast, cost-effective open-weights text-generation model.",
+    "url": "https://www.aboutamazon.com/amazon-ergo",
+    "keys": [
+      "hn:50718402"
+    ]
   }
 ]
