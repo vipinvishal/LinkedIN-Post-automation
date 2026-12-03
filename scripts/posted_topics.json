@@ -25,5 +25,14 @@
     "keys": [
       "hn:50718402"
     ]
+  },
+  {
+    "date": "2026-12-03",
+    "slot": "news",
+    "topic": "CellGemma model architecture and its use of predicting cell responses to help accelerate cancer research in bioinformatics",
+    "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/",
+    "keys": [
+      "hn:50717614"
+    ]
   }
 ]
