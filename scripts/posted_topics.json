@@ -34,5 +34,14 @@
     "keys": [
       "hn:50717614"
     ]
+  },
+  {
+    "date": "2026-12-05",
+    "slot": "news",
+    "topic": "Analyzing the architecture and performance of Qwen4-35B-A3B across Hacker News and Hugging Face trending models.",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "keys": [
+      "hn:50755448"
+    ]
   }
 ]
