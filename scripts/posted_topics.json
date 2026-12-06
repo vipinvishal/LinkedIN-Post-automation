@@ -43,5 +43,14 @@
     "keys": [
       "hn:50755448"
     ]
+  },
+  {
+    "date": "2026-12-06",
+    "slot": "news",
+    "topic": "Analyzing the architectural mechanics and multimodal capabilities of the newly trending Qwen/Qwen4-35B-A3B image-text-to-text model",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "keys": [
+      "hf:Qwen/Qwen4-35B-A3B"
+    ]
   }
 ]
