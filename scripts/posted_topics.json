@@ -61,5 +61,14 @@
     "keys": [
       "hn:50784883"
     ]
+  },
+  {
+    "date": "2026-12-08",
+    "slot": "news",
+    "topic": "Exploring the unsloth/Qwen4-35B-A3B-GGUF image-text-to-text model architecture, GGUF quantization formats, and inference optimization strategies for local deployment",
+    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+    "keys": [
+      "hf:unsloth/Qwen4-35B-A3B-GGUF"
+    ]
   }
 ]
