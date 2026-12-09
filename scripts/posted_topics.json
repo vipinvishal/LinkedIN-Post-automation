@@ -70,5 +70,14 @@
     "keys": [
       "hf:unsloth/Qwen4-35B-A3B-GGUF"
     ]
+  },
+  {
+    "date": "2026-12-09",
+    "slot": "news",
+    "topic": "Local LLM development is here, analyzing the shift toward on-device inference, serving tricks, and open-source model capabilities.",
+    "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/",
+    "keys": [
+      "hn:50806994"
+    ]
   }
 ]
