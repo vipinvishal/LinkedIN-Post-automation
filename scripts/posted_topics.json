@@ -79,5 +79,14 @@
     "keys": [
       "hn:50806994"
     ]
+  },
+  {
+    "date": "2026-12-10",
+    "slot": "news",
+    "topic": "Theta: A foundation model trained directly on neural network weights rather than text or code",
+    "url": "https://weightspacelabs.ai/theta/",
+    "keys": [
+      "hn:50823377"
+    ]
   }
 ]
