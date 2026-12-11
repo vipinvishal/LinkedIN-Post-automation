@@ -88,5 +88,14 @@
     "keys": [
       "hn:50823377"
     ]
+  },
+  {
+    "date": "2026-12-11",
+    "slot": "news",
+    "topic": "Analyzing Dario Amodei's TRACE Act proposal and its potential technical implications for the future of open-weight LLMs",
+    "url": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
+    "keys": [
+      "hn:50852005"
+    ]
   }
 ]
