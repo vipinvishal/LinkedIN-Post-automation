@@ -97,5 +97,14 @@
     "keys": [
       "hn:50852005"
     ]
+  },
+  {
+    "date": "2026-12-12",
+    "slot": "news",
+    "topic": "Pretraining data role in model misalignment, analyzing how dataset composition directly drives alignment failures and unintended behavior.",
+    "url": "https://alignment.anthropic.com/2026/pretraining-misalignment/",
+    "keys": [
+      "hn:50847451"
+    ]
   }
 ]
