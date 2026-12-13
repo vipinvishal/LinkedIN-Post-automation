@@ -106,5 +106,14 @@
     "keys": [
       "hn:50847451"
     ]
+  },
+  {
+    "date": "2026-12-13",
+    "slot": "news",
+    "topic": "Analyzing the architecture and performance benchmarks of GPT-6.3 Astra and its cost-efficiency trade-offs per task",
+    "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+    "keys": [
+      "hn:50857431"
+    ]
   }
 ]
