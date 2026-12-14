@@ -115,5 +115,14 @@
     "keys": [
       "hn:50857431"
     ]
+  },
+  {
+    "date": "2026-12-14",
+    "slot": "news",
+    "topic": "Exploring the technical architecture and inference performance benchmarks of the new DeepSeek-v4.1-Flash-1214 model release",
+    "url": "https://api-docs.deepseek.com/zh-cn/updates/",
+    "keys": [
+      "hn:50889013"
+    ]
   }
 ]
