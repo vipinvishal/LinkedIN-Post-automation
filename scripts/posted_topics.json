@@ -124,5 +124,14 @@
     "keys": [
       "hn:50889013"
     ]
+  },
+  {
+    "date": "2026-12-15",
+    "slot": "news",
+    "topic": "Analyzing DeepSeek-V4.1-Flash-1214, examining its image-text-to-text architecture, multimodal performance, and serving efficiency benchmarks.",
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "keys": [
+      "hf:deepseek-ai/DeepSeek-V4.1-Flash-1214"
+    ]
   }
 ]
