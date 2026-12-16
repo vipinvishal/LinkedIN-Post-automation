@@ -133,5 +133,14 @@
     "keys": [
       "hf:deepseek-ai/DeepSeek-V4.1-Flash-1214"
     ]
+  },
+  {
+    "date": "2026-12-16",
+    "slot": "news",
+    "topic": "Exploring the capabilities of GPT-6.3 Astra for advanced video creation and 3D modeling workflows in generative AI",
+    "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
+    "keys": [
+      "hn:50899404"
+    ]
   }
 ]
