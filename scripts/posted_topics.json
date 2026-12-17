@@ -142,5 +142,14 @@
     "keys": [
       "hn:50899404"
     ]
+  },
+  {
+    "date": "2026-12-17",
+    "slot": "news",
+    "topic": "Lightricks LTX-2.5 image-to-video generation model architecture, trending on Hugging Face with massive community adoption and high engagement.",
+    "url": "https://huggingface.co/Lightricks/LTX-2.5",
+    "keys": [
+      "hf:Lightricks/LTX-2.5"
+    ]
   }
 ]
