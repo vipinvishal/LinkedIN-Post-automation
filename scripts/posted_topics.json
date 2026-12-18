@@ -151,5 +151,14 @@
     "keys": [
       "hf:Lightricks/LTX-2.5"
     ]
+  },
+  {
+    "date": "2026-12-18",
+    "slot": "news",
+    "topic": "Analyzing how LLM safety safeguards trigger when prompting about Huawei GPUs and local models.",
+    "url": "https://news.ycombinator.com/item?id=50933107",
+    "keys": [
+      "hn:50933107"
+    ]
   }
 ]
