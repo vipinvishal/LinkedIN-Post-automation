@@ -160,5 +160,14 @@
     "keys": [
       "hn:50933107"
     ]
+  },
+  {
+    "date": "2026-12-19",
+    "slot": "news",
+    "topic": "Analyzing the meta-models/Muse-Glimmer-1.5-30B image-text-to-text model architecture and its high trending performance on Hugging Face",
+    "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "keys": [
+      "hf:meta-models/Muse-Glimmer-1.5-30B"
+    ]
   }
 ]
