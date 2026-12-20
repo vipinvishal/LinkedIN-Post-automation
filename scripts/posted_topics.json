@@ -169,5 +169,14 @@
     "keys": [
       "hf:meta-models/Muse-Glimmer-1.5-30B"
     ]
+  },
+  {
+    "date": "2026-12-20",
+    "slot": "news",
+    "topic": "Analyzing the GGUF quantization and serving performance of the newly trending Muse Glimmer 1.5 30B image-text-to-text model.",
+    "url": "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF",
+    "keys": [
+      "hf:unsloth/Muse-Glimmer-1.5-30B-GGUF"
+    ]
   }
 ]
