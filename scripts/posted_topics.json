@@ -187,5 +187,14 @@
     "keys": [
       "hf:unsloth/DeepSeek-V4.1-Flash-1214-GGUF"
     ]
+  },
+  {
+    "date": "2026-12-22",
+    "slot": "news",
+    "topic": "Examining the architectural efficiency and multimodal performance of the Qwen4-35B-A3B image-text-to-text model on Hugging Face.",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "keys": [
+      "hf:Qwen/Qwen4-35B-A3B"
+    ]
   }
 ]
