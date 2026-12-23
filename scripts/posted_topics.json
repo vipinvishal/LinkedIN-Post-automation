@@ -196,5 +196,14 @@
     "keys": [
       "hf:Qwen/Qwen4-35B-A3B"
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "slot": "news",
+    "topic": "Analyzing the architectural and multimodal design behind mistralai/NemoChonk-Nano-95B-A7B-Preview, a trending image-text-to-text model on Hugging Face.",
+    "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "keys": [
+      "hf:mistralai/NemoChonk-Nano-95B-A7B-Preview"
+    ]
   }
 ]
