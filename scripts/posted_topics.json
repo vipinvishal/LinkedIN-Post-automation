@@ -205,5 +205,14 @@
     "keys": [
       "hf:mistralai/NemoChonk-Nano-95B-A7B-Preview"
     ]
+  },
+  {
+    "date": "2026-12-24",
+    "slot": "news",
+    "topic": "Analyzing unsloth/Qwen4-35B-A3B-GGUF, exploring its architecture, quantization methods, and efficient inference serving tricks.",
+    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+    "keys": [
+      "hf:unsloth/Qwen4-35B-A3B-GGUF"
+    ]
   }
 ]
