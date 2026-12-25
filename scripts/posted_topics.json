@@ -214,5 +214,14 @@
     "keys": [
       "hf:unsloth/Qwen4-35B-A3B-GGUF"
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "slot": "news",
+    "topic": "Inferrax, a Rust and Metal LLM engine running 95B MoE models in 23 GiB on Apple hardware",
+    "url": "https://github.com/erfanzar/inferrex",
+    "keys": [
+      "hn:51022963"
+    ]
   }
 ]
