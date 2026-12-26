@@ -223,5 +223,14 @@
     "keys": [
       "hn:51022963"
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "slot": "news",
+    "topic": "Jensen Huang's announcement that Nvidia is becoming a frontier AI model company and its technical implications for training infrastructure",
+    "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
+    "keys": [
+      "hn:51036170"
+    ]
   }
 ]
